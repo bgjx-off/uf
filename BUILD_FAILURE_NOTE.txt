@@ -1,0 +1,24 @@
+GitHub Actions artifact upload follow-up fix
+============================================
+
+The latest screenshot shows that the upload-artifact step fails because the
+APK glob app/build/outputs/apk/compat/debug/*.apk matches no file. This is a
+secondary failure: the preceding 'Test and build compatible app' step did not
+produce an APK. The upload step cannot repair a failed Kotlin/Gradle build.
+
+This project updates the workflow to:
+- collect Gradle reports and available build outputs even after a failed build;
+- search APK outputs recursively (rather than relying on one exact path);
+- warn, rather than create a second red failure, when no APK exists.
+
+Important source mismatch:
+The earlier compiler screenshot reported Clipboard.setText at
+EffectBrowser.kt:299:74. In the supplied source snapshot, EffectBrowser.kt:299
+is a MutableInteractionSource declaration and contains no Clipboard.setText
+call. ClipboardCompat.kt provides Android ClipboardManager.setPrimaryClip,
+but there is no matching failing call site in this snapshot to replace.
+
+Therefore the true compiler error(s) must be read from the expanded
+'Test and build compatible app' step in the same GitHub Actions run. This
+workflow change fixes the misleading artifact-upload failure and preserves
+more diagnostics; it does not claim to resolve unseen Kotlin compiler errors.

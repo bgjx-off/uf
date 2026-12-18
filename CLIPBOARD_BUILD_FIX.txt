@@ -1,0 +1,13 @@
+Clipboard API compatibility
+===========================
+
+The Android clipboard API does not provide Clipboard.setText(...).
+Use copyPlainTextToClipboard(context, text) from
+app.absentmotion.ui.editor.effects. It delegates to Android's supported
+ClipboardManager.setPrimaryClip(ClipData.newPlainText(...)) API.
+
+Note: the supplied project snapshot did not contain the failing setText call
+shown in the GitHub Actions screenshot, so that exact call could not be
+replaced in-place in this snapshot. If the workflow is building a different
+revision, apply this helper at the call site by replacing clipboard.setText(text)
+with copyPlainTextToClipboard(context, text).
